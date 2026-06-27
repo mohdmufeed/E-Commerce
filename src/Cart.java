@@ -1,12 +1,18 @@
+import HistoryData.History;
+import HistoryData.HistoryManager;
+
 import java.util.HashMap;
 import java.util.Map;
 
 public class Cart {
     private Map<Integer, Integer> cartItems = new HashMap<>(); // key is product id and value is the quantity
-    private Store store;
-            Cart(Store store) {
+            private Store store;
+            private  HistoryManager history;
+            Cart(Store store, HistoryManager history) {
                 this.store = store;
+                this.history = history;
             }
+
 
 
     // ----------------------------------------------------------------------------------
@@ -14,7 +20,9 @@ public class Cart {
         if(store.hasProduct(productId) && quantity > 0) {
             if(store.getStock(productId) >= cartItems.getOrDefault(productId,0) + quantity) {
                 cartItems.put(productId, cartItems.getOrDefault(productId,0) + quantity);
+                //history.addLog("Customer added [ " +quantity+" | "+store.getProductName(productId) +" ] in the cart "); // remove at last
                 System.out.println("{ "+quantity+" : "+store.getProductName(productId) + " } has been added to cart.");
+
             }else {
                 System.out.println("We are sorry, This Quantity is not available for this product.  ");
                 System.out.println("Available stock-> "+store.getStock(productId));
@@ -27,6 +35,7 @@ public class Cart {
     // ----------------------------------------------------------------------------------
     void removeFromCart(int productId) {
         if(cartItems.containsKey(productId)) {
+            history.addLog("Customer removed [ "+cartItems.get(productId)+" | "+store.getProductName(productId)+" ] from the cart");
             cartItems.remove(productId);
             System.out.println("Removed from the cart");
         }
@@ -56,10 +65,17 @@ public class Cart {
         return total;
     }
     // ----------------------------------------------------------------------------------
+
     void checkout(){
         if(cartItems.isEmpty()) {
             System.out.println("Cart is empty, add some items first...");
             return;
+        }
+        for (int key:cartItems.keySet()) {
+            if(store.getStock(key) < cartItems.get(key)) {
+                System.out.println("Order failed");
+                return;
+            }
         }
         for(int key : cartItems.keySet()) {
              boolean success= store.reduceStock(key,cartItems.get(key));
@@ -69,11 +85,20 @@ public class Cart {
                  return ;
              }
         }
-
-        System.out.println("Total bill-> "+getTotalPrice());
+        StringBuilder bought = new StringBuilder();
+        for(int key : cartItems.keySet()) {
+            int quantity=cartItems.get(key);
+            String product=store.getProductName(key);
+            bought.append(quantity).append(" x ").append(product).append(" | ");
+        }
+        double total=getTotalPrice();
+        System.out.println("Total bill-> "+total);
+        history.addLog("Customer Purchased :"+bought+" For: "+total);
         System.out.println("Order successful, keep visiting :) ");
         cartItems.clear();
 
     }
-    // ----------------------------------------------------------------------------------
+    // ----------------------------------HELPER--------------------------------------------
+
+
 }

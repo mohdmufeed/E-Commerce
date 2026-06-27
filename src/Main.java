@@ -1,10 +1,13 @@
+import HistoryData.HistoryManager;
+
 import java.util.Scanner;
 
 public  class Main {
      public static void main(String[] args) {
+         HistoryManager history = new HistoryManager();
          Scanner sc = new Scanner(System.in);
-         Store store = new Store();
-         Cart cart = new Cart(store);
+         Store store = new Store(history);
+         Cart cart = new Cart(store,history);
             while(true){
                 System.out.println("============= Mini E-Commerce =============");
                 System.out.println();
@@ -28,7 +31,8 @@ public  class Main {
                             System.out.println("Press [ 5 ] to update product's price");
                             System.out.println("Press [ 6 ] to search product by name ");
                             System.out.println("Press [ 7 ] to search product by id ");
-                            System.out.println("Press [ 8 ] to Exit...");
+                            System.out.println("Press [ 8 ] to get the history ");
+                            System.out.println("Press [ 9 ] to Exit...");
 
                             System.out.print("Enter-> ");
                             int adminChoice = sc.nextInt();
@@ -84,9 +88,13 @@ public  class Main {
                                     break;
                                 }
                                 case 8:{
+                                    history.showLogs();
+                                }
+                                case 9:{
                                     staff = false;
                                     break;
                                 }
+
                                 default:{
                                     System.out.println("Invalid choice, Please try again");
                                 }

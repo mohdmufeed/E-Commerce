@@ -1,8 +1,16 @@
+import HistoryData.HistoryManager;
+
 import java.util.*;
 
 public class Store {
+
+    private HistoryManager history;
+    public Store(HistoryManager history) {
+        this.history = history;
+    }
+    // ----------------------------------------------------------------------------------
      private Map<Integer,Product> products=new  HashMap<>();
-    private int nextId=1;
+        private int nextId=1;
 
     // ----------------------------------------------------------------------------------
     void addNewProduct(String name, double price, int stock){
@@ -19,6 +27,7 @@ public class Store {
         if(price>0 && stock>0){
             products.put(nextId,new Product(nextId,name,price,stock));
             System.out.println("New product [ "+name+" ] has been added");
+            history.addLog("Admin added a new product [ "+name+" | at price: "+ price+" | Stock: "+stock+" ]");
             nextId++;
         }
 
@@ -28,6 +37,7 @@ public class Store {
             if(products.containsKey(id) && stock>0){
                 products.get(id).increaseStock(stock);
                 System.out.println(products.get(id).getName()+" has been added Successfully");
+                history.addLog("Admin added [ "+stock+" ] Stock of [ "+products.get(id).getName()+" ]");
             } else {
                 System.out.println("Something went wrong, id not exists or stock is 0");
             }
@@ -37,7 +47,9 @@ public class Store {
         if(products.containsKey(id)){
             String p=products.get(id).getName();
             products.remove(id);
+            history.addLog("Admin removed [ "+products.get(id).getName()+" ]");
             System.out.println("Product "+p+" has been removed");
+
         }
         else {
             System.out.println("invalid id, product not found ");
@@ -59,6 +71,7 @@ public class Store {
             products.get(id).setPrice(newPrice);
             System.out.println("Product "+products.get(id).getName()+"'s price has been updated");
             System.out.println("New price-> "+products.get(id).getPrice());
+            history.addLog("Admin updated "+products.get(id).getName()+"'s price to [ "+newPrice+" ]");
         } else {
             System.out.println("Something went wrong, id not found. or price is 0");
         }
